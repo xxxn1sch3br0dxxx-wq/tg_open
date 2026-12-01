@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Открыть чат в Telegram</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #111317;
+      color: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    .card {
+      max-width: 420px;
+      width: 100%;
+      background: #1b1f26;
+      border: 1px solid #2b313c;
+      border-radius: 14px;
+      padding: 24px;
+    }
+    a.btn {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: #2aabee;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    a.sub {
+      display: block;
+      margin-top: 12px;
+      color: #9ca3af;
+      font-size: 13px;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <p id="status">Переходим в Telegram...</p>
+    <a id="tg-link" class="btn" href="#">Открыть в Telegram</a>
+    <a id="web-link" class="sub" href="#">Открыть в Telegram Web</a>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const rawId = (params.get("id") || "").trim();
+    const chatId = /^-?\d+$/.test(rawId) ? rawId : "";
+
+    const statusEl = document.getElementById("status");
+    const tgBtn = document.getElementById("tg-link");
+    const webLink = document.getElementById("web-link");
+
+    if (!chatId) {
+      statusEl.textContent = "Не указан корректный ID чата (?id=...)";
+      tgBtn.style.display = "none";
+      webLink.style.display = "none";
+    } else {
+      const tgUrl = `tg://user?id=${chatId}`;
+      const webUrl = `https://web.telegram.org/k/#${chatId}`;
+      tgBtn.href = tgUrl;
+      webLink.href = webUrl;
+
+      window.location.replace(tgUrl);
+    }
+  </script>
+</body>
+</html>
