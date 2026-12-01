@@ -26,8 +26,8 @@
       padding: 24px;
     }
     a.btn {
-      display: inline-block;
-      margin-top: 14px;
+      display: block;
+      margin-top: 12px;
       padding: 12px 18px;
       border-radius: 10px;
       background: #2aabee;
@@ -35,20 +35,35 @@
       text-decoration: none;
       font-weight: 600;
     }
-    a.sub {
+    a.btn-sec {
       display: block;
+      margin-top: 10px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      background: #252b35;
+      color: #e5e7eb;
+      border: 1px solid #374151;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .muted {
       margin-top: 12px;
       color: #9ca3af;
-      font-size: 13px;
-      text-decoration: none;
+      font-size: 12px;
+      word-break: break-all;
     }
   </style>
 </head>
 <body>
   <div class="card">
-    <p id="status">Переходим в Telegram...</p>
-    <a id="tg-link" class="btn" href="#">Открыть в Telegram</a>
-    <a id="web-link" class="sub" href="#">Открыть в Telegram Web</a>
+    <h3>Чат ID: <span id="id-label">—</span></h3>
+    <p id="status">Пробуем открыть чат...</p>
+
+    <a id="link-tg" class="btn" href="#">Открыть в Telegram (tg://)</a>
+    <a id="link-web-k" class="btn-sec" href="#">Telegram Web (K)</a>
+    <a id="link-web-a" class="btn-sec" href="#">Telegram Web (A)</a>
+
+    <div id="debug-links" class="muted"></div>
   </div>
 
   <script>
@@ -56,21 +71,50 @@
     const rawId = (params.get("id") || "").trim();
     const chatId = /^-?\d+$/.test(rawId) ? rawId : "";
 
+    const idLabel = document.getElementById("id-label");
     const statusEl = document.getElementById("status");
-    const tgBtn = document.getElementById("tg-link");
-    const webLink = document.getElementById("web-link");
+    const linkTg = document.getElementById("link-tg");
+    const linkWebK = document.getElementById("link-web-k");
+    const linkWebA = document.getElementById("link-web-a");
+    const debugEl = document.getElementById("debug-links");
 
     if (!chatId) {
-      statusEl.textContent = "Не указан корректный ID чата (?id=...)";
-      tgBtn.style.display = "none";
-      webLink.style.display = "none";
+      statusEl.textContent = "Некорректный или пустой параметр ?id=";
+      linkTg.style.display = "none";
+      linkWebK.style.display = "none";
+      linkWebA.style.display = "none";
     } else {
-      const tgUrl = `tg://user?id=${chatId}`;
-      const webUrl = `https://web.telegram.org/k/#${chatId}`;
-      tgBtn.href = tgUrl;
-      webLink.href = webUrl;
+      idLabel.textContent = chatId;
 
-      window.location.replace(tgUrl);
+      const candidates = [
+        `tg://user?id=${chatId}`,
+        `https://web.telegram.org/k/#${chatId}`,
+        `https://web.telegram.org/a/#${chatId}`
+      ];
+
+      linkTg.href = candidates[0];
+      linkWebK.href = candidates[1];
+      linkWebA.href = candidates[2];
+      debugEl.textContent = candidates.join(" • ");
+
+      for (const url of candidates) {
+        try {
+          if (url.startsWith("tg://")) {
+            const a = document.createElement("a");
+            a.href = url;
+            a.style.display = "none";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          } else {
+            // Если tg:// не открыл приложение, переходим на первый веб-вариант
+            window.location.replace(url);
+            break;
+          }
+        } catch (err) {
+          continue;
+        }
+      }
     }
   </script>
 </body>
